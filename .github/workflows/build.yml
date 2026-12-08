@@ -40,5 +40,5 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: Stash v__VERSION__
-          releaseDraft: true
+          releaseDraft: false
           args: ${{ matrix.args }}
