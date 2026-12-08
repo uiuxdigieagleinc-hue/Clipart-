@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stash</title>
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <label class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="q" placeholder="Search clipboard" autocomplete="off" spellcheck="false">
+      <kbd id="hk"></kbd>
+    </label>
+    <nav id="tabs" role="tablist"></nav>
+  </header>
+  <div id="notice" hidden><span id="noticeText"></span><button id="noticeBtn" class="btn">Restart Explorer</button></div>
+  <ul id="list" role="listbox"></ul>
+  <div id="empty" hidden><div><strong>Nothing here yet</strong><p>Copy anything. It lands here.</p></div></div>
+  <footer>
+    <div class="hints" id="hints"></div>
+    <button id="theme" title="Theme"></button>
+    <button id="clear" title="Clear unpinned history"></button>
+  </footer>
+</div>
+</body>
+</html>
