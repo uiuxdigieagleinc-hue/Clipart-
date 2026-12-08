@@ -8,22 +8,50 @@
 </head>
 <body>
 <div class="app">
-  <header>
-    <label class="search">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-      <input id="q" placeholder="Search clipboard" autocomplete="off" spellcheck="false">
-      <kbd id="hk"></kbd>
-    </label>
-    <nav id="tabs" role="tablist"></nav>
-  </header>
-  <div id="notice" hidden><span id="noticeText"></span><button id="noticeBtn" class="btn">Restart Explorer</button></div>
-  <ul id="list" role="listbox"></ul>
-  <div id="empty" hidden><div><strong>Nothing here yet</strong><p>Copy anything. It lands here.</p></div></div>
-  <footer>
-    <div class="hints" id="hints"></div>
-    <button id="theme" title="Theme"></button>
-    <button id="clear" title="Clear unpinned history"></button>
-  </footer>
+
+  <!-- Clipboard list -->
+  <section id="home" class="view">
+    <header>
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="q" placeholder="Search clipboard" autocomplete="off" spellcheck="false">
+        <kbd id="hk"></kbd>
+      </label>
+      <nav id="tabs" role="tablist"></nav>
+    </header>
+    <div id="notice" class="notice" hidden><span id="noticeText"></span><button class="btn primary sm" data-restart>Restart Explorer</button></div>
+    <ul id="list" role="listbox"></ul>
+    <div id="empty" class="empty" hidden><div><div class="empty-ic"></div><strong>Nothing here yet</strong><p>Copy anything. It lands here.</p></div></div>
+    <footer>
+      <div class="hints" id="hints"></div>
+      <button class="icon-btn" id="openSettings" title="Settings"></button>
+    </footer>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings" class="view" hidden>
+    <div class="bar"><button class="icon-btn" id="back" title="Back (Esc)"></button><h1>Settings</h1></div>
+    <div class="scroll" id="settingsBody"></div>
+  </section>
+
+  <!-- First run -->
+  <section id="welcome" class="view" hidden>
+    <div class="scroll welcome">
+      <img src="icon.svg" alt="" class="w-logo">
+      <h1>Welcome to Stash</h1>
+      <p class="w-lede">Everything you copy is saved here, privately on this computer.</p>
+      <ol class="steps">
+        <li><span class="dot">1</span><div><b>Open it anytime</b><p>Press <kbd id="wHk"></kbd> in any app.</p></div></li>
+        <li id="wWin" hidden><span class="dot">2</span><div><b>Switch Win+V to Stash</b><p>Windows needs a quick taskbar refresh, once.</p><button class="btn sm" data-restart>Restart Explorer</button></div></li>
+        <li id="wMac" hidden><span class="dot">2</span><div><b>Allow auto-paste</b><p>macOS asks once so Stash can paste for you.</p><button class="btn sm" id="wAllow">Allow</button></div></li>
+        <li><span class="dot" id="wLast">3</span><div><b>Pick a look</b><div id="wTheme"></div></div></li>
+      </ol>
+      <button class="btn primary wide" id="start">Get started</button>
+    </div>
+  </section>
+
+  <div id="menu" class="menu" hidden></div>
+  <div id="toast" class="toast" hidden></div>
 </div>
 </body>
 </html>

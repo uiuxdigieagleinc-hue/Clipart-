@@ -53,9 +53,10 @@ fn capture(app: &AppHandle, ctx: &ClipboardContext) {
         return;
     }
     // Another app may still hold the clipboard for a moment: retry briefly.
+    let (files_ok, images_ok) = (st.save_files.load(Ordering::Relaxed), st.save_images.load(Ordering::Relaxed));
     let mut rec = None;
     for _ in 0..3 {
-        rec = read(ctx, &st.dir);
+        rec = read(ctx, &st.dir, files_ok, images_ok);
         if rec.is_some() {
             break;
         }
@@ -65,13 +66,13 @@ fn capture(app: &AppHandle, ctx: &ClipboardContext) {
     {
         let c = st.db.lock().unwrap();
         db::upsert(&c, kind, &body, &hash, &meta, t);
-        db::prune(&c, &st.dir, t);
+        db::prune(&c, &st.dir, t, st.keep_days.load(Ordering::Relaxed));
     }
     let _ = app.emit("changed", ());
 }
 
-fn read(ctx: &ClipboardContext, dir: &Path) -> Option<(&'static str, String, String, String)> {
-    if ctx.has(ContentFormat::Files) {
+fn read(ctx: &ClipboardContext, dir: &Path, files_ok: bool, images_ok: bool) -> Option<(&'static str, String, String, String)> {
+    if files_ok && ctx.has(ContentFormat::Files) {
         if let Ok(f) = ctx.get_files() {
             if !f.is_empty() {
                 let body = f.join("\n");
@@ -89,7 +90,7 @@ fn read(ctx: &ClipboardContext, dir: &Path) -> Option<(&'static str, String, Str
             }
         }
     }
-    if ctx.has(ContentFormat::Image) {
+    if images_ok && ctx.has(ContentFormat::Image) {
         let png = ctx.get_image().ok()?.to_png().ok()?;
         let bytes = png.get_bytes();
         let h = db::hash("image", bytes);

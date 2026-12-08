@@ -3,8 +3,7 @@ use rusqlite::{params, Connection};
 use serde::Serialize;
 use std::path::Path;
 
-/// Unpinned items older than this are cleaned up (30 days).
-const KEEP_MS: i64 = 30 * 24 * 3600 * 1000;
+const DAY_MS: i64 = 24 * 3600 * 1000;
 const PAGE: i64 = 60;
 
 #[derive(Serialize)]
@@ -31,9 +30,18 @@ pub fn open(p: &Path) -> rusqlite::Result<Connection> {
             pinned INTEGER NOT NULL DEFAULT 0,
             used INTEGER NOT NULL,
             meta TEXT NOT NULL DEFAULT '{}');
-         CREATE INDEX IF NOT EXISTS items_used ON items(used DESC);",
+         CREATE INDEX IF NOT EXISTS items_used ON items(used DESC);
+         CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT NOT NULL);",
     )?;
     Ok(c)
+}
+
+pub fn get_kv(c: &Connection, k: &str) -> Option<String> {
+    c.query_row("SELECT v FROM kv WHERE k = ?1", [k], |r| r.get(0)).ok()
+}
+
+pub fn set_kv(c: &Connection, k: &str, v: &str) {
+    let _ = c.execute("INSERT INTO kv(k, v) VALUES(?1, ?2) ON CONFLICT(k) DO UPDATE SET v = excluded.v", [k, v]);
 }
 
 pub fn hash(kind: &str, data: &[u8]) -> String {
@@ -59,8 +67,14 @@ fn del_img(dir: &Path, h: &str) {
     let _ = std::fs::remove_file(d.join(format!("{h}.t.png")));
 }
 
-pub fn prune(c: &Connection, dir: &Path, now: i64) {
-    let cut = now - KEEP_MS;
+/// Remove unpinned items not used within `keep_days` (0 = keep forever).
+pub fn prune(c: &Connection, dir: &Path, now: i64, keep_days: i64) {
+    if keep_days > 0 {
+        delete_before(c, dir, now - keep_days * DAY_MS);
+    }
+}
+
+fn delete_before(c: &Connection, dir: &Path, cut: i64) {
     if let Ok(mut s) = c.prepare("SELECT body FROM items WHERE pinned = 0 AND kind = 'image' AND used < ?1") {
         let old: Vec<String> = s.query_map([cut], |r| r.get(0)).map(|rows| rows.flatten().collect()).unwrap_or_default();
         for h in old {
@@ -71,7 +85,7 @@ pub fn prune(c: &Connection, dir: &Path, now: i64) {
 }
 
 pub fn clear(c: &Connection, dir: &Path) {
-    prune(c, dir, i64::MAX / 2);
+    delete_before(c, dir, i64::MAX);
 }
 
 pub fn list(c: &Connection, dir: &Path, filter: &str, q: &str, offset: i64) -> Vec<Item> {
