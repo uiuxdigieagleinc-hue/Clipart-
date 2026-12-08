@@ -130,7 +130,7 @@ footer { padding: 32px 0 48px; color: var(--mute); font-size: 13px; display: fle
         <a class="btn primary dl" href="#"><svg viewBox="0 0 24 24"><path d="M3 5.5 10.5 4.5v7H3zM12 4.3 21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z" fill="currentColor" stroke="none"/></svg>Download for Windows</a>
         <a class="btn dl" href="#"><svg viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.4-.9-2.4-4.1zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z" fill="currentColor" stroke="none"/></svg>Download for Mac</a>
       </div>
-      <p class="small">About 5 MB. No account, no cloud, no tracking.</p>
+      <p class="small">1.9 MB on Windows, 4.8 MB on Mac. No account, no cloud, no tracking.</p>
     </div>
 
     <div class="stage" aria-hidden="true">
@@ -186,7 +186,7 @@ footer { padding: 32px 0 48px; color: var(--mute); font-size: 13px; display: fle
 
 <section>
   <div class="wrap stats">
-    <div class="stat"><strong>~5<small>MB</small></strong><p>Download size. It uses the browser engine already on your computer, so nothing heavy is bundled.</p></div>
+    <div class="stat"><strong>2<small>MB</small></strong><p>Download size. It uses the browser engine already on your computer, so nothing heavy is bundled.</p></div>
     <div class="stat"><strong>30<small>days</small></strong><p>Of history kept on disk, not in memory, so it stays light however much you copy.</p></div>
     <div class="stat"><strong>0<small>accounts</small></strong><p>No sign-up, no cloud, no tracking. Install it and press Win+V.</p></div>
   </div>
@@ -208,7 +208,10 @@ footer { padding: 32px 0 48px; color: var(--mute); font-size: 13px; display: fle
 <script>
   const gh = 'https://github.com/uiuxdigieagleinc-hue/Clipart-';
   document.querySelectorAll('.gh').forEach(a => a.href = gh);
-  document.querySelectorAll('.dl').forEach(a => a.href = gh + '/releases/latest');
+  // Direct one-click downloads. Update the version here after each new release.
+  const v = '1.1.1', dl = `${gh}/releases/download/v${v}/Stash_${v}`;
+  document.querySelectorAll('.dl.primary').forEach(a => a.href = dl + '_x64-setup.exe');
+  document.querySelectorAll('.dl:not(.primary)').forEach(a => a.href = dl + '_universal.dmg');
 </script>
 </body>
 </html>
